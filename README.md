@@ -19,6 +19,11 @@ If you encounter bugs or wish to contribute:
 <details>
   <summary></summary>
   
+### 2.3.0—26.x
+* Added support for Minecraft 26.4.x
+* Updated Fabric Loader to 0.20.1 (required for 26.4.x)
+* Fixed a memory leak that could cause FPS to drop the longer the game stayed open
+* Fixed a case where a mob's indicator could use another mob's data
 ### 2.2.0—26.x
 * Added support for Minecraft 26.3
 * Updated Fabric Loader to 0.19.5 (required for 26.3)

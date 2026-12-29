@@ -3,6 +3,7 @@
 	"package": "com.armaninyow.mobnumericalindicator.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"LivingEntityRenderStateMixin",
 		"LivingEntityExtractStateMixin",
 		"LivingEntityRendererMixin",
 		"ClientPacketListenerMixin",

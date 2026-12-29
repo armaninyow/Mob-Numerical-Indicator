@@ -2,9 +2,7 @@ package com.armaninyow.mobnumericalindicator.renderer;
 
 import net.minecraft.world.entity.LivingEntity;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class EntityRenderCache {
 
@@ -80,18 +78,18 @@ public class EntityRenderCache {
         }
     }
 
-    private static final Map<Integer, Snapshot> PENDING = new HashMap<>();
-
     public static void put(Object renderState, Snapshot snapshot) {
-        PENDING.put(System.identityHashCode(renderState), snapshot);
+        ((RenderSnapshotHolder) renderState).mobnumericalindicator$setSnapshot(snapshot);
     }
 
     public static Snapshot take(Object renderState) {
-        return PENDING.remove(System.identityHashCode(renderState));
+        RenderSnapshotHolder holder = (RenderSnapshotHolder) renderState;
+        Snapshot snapshot = holder.mobnumericalindicator$getSnapshot();
+        holder.mobnumericalindicator$setSnapshot(null);
+        return snapshot;
     }
 
     public static void clear(int entityId) {
-        PENDING.values().removeIf(s -> s.entityId == entityId);
         ClientEffectCache.onEntityRemoved(entityId);
     }
 }
