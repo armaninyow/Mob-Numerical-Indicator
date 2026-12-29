@@ -2,19 +2,6 @@ package com.armaninyow.mobnumericalindicator.renderer;
 
 import net.minecraft.world.entity.LivingEntity;
 
-import java.util.HashMap;
-import java.util.Map;
-
-/**
- * Bridges the 1.21.2 renderer refactor.
- *
- * In 1.21.2 Mojang split entity rendering into two phases:
- *   1. extractRenderState() — has access to the live LivingEntity
- *   2. render()             — only receives a LivingEntityRenderState snapshot
- *
- * We hook phase 1 to snapshot everything we need, keyed by render-state
- * identity (System.identityHashCode), then consume it in phase 2.
- */
 public class EntityRenderCache {
 
     public static class Snapshot {
@@ -33,7 +20,6 @@ public class EntityRenderCache {
         public final boolean  wearingArmor;
         public final int       lightCoords;
         public final float    partialTick;
-        // We still need the entity for position/attachment math done in render()
         public final LivingEntity entity;
 
         public Snapshot(LivingEntity entity, float partialTick) {
@@ -70,7 +56,6 @@ public class EntityRenderCache {
                 }
             }
             this.wearingArmor = armor;
-            // Compute packed light the same way vanilla does in EntityRenderer.createRenderState()
             net.minecraft.core.BlockPos lightPos = net.minecraft.core.BlockPos.containing(entity.getLightProbePosition(partialTick));
             int blockLight = entity.isOnFire() ? 15 : entity.level().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, lightPos);
             int skyLight   = entity.level().getBrightness(net.minecraft.world.level.LightLayer.SKY, lightPos);
@@ -78,19 +63,17 @@ public class EntityRenderCache {
         }
     }
 
-    // Keyed by render-state identity hash; populated in extractRenderState, consumed in render
-    private static final Map<Integer, Snapshot> PENDING = new HashMap<>();
-
     public static void put(Object renderState, Snapshot snapshot) {
-        PENDING.put(System.identityHashCode(renderState), snapshot);
+        ((RenderSnapshotHolder) renderState).mobnumericalindicator$setSnapshot(snapshot);
     }
 
     public static Snapshot take(Object renderState) {
-        return PENDING.remove(System.identityHashCode(renderState));
+        RenderSnapshotHolder holder = (RenderSnapshotHolder) renderState;
+        Snapshot snapshot = holder.mobnumericalindicator$getSnapshot();
+        holder.mobnumericalindicator$setSnapshot(null);
+        return snapshot;
     }
 
     public static void clear(int entityId) {
-        // Belt-and-suspenders: also prune by entity id on unload
-        PENDING.values().removeIf(s -> s.entityId == entityId);
     }
 }
